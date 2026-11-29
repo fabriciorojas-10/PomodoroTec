@@ -196,8 +196,12 @@ fun PomodoroScreen(viewModel: PomodoroViewModel = viewModel()) {
                     horizontalArrangement = Arrangement.Center,
                     modifier = Modifier.fillMaxWidth()
                 ) {
+                    // Si la sesión quedó en pausa (por ejemplo desde la notificación), el botón reanuda
+                    val isPaused = !isRunning && progress > 0f && progress < 1f
                     Button(
-                        onClick = { viewModel.startFocusSession() },
+                        onClick = {
+                            if (isPaused) viewModel.resumeTimer() else viewModel.startFocusSession()
+                        },
                         enabled = !isRunning,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
@@ -206,7 +210,7 @@ fun PomodoroScreen(viewModel: PomodoroViewModel = viewModel()) {
                             disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                         )
                     ) {
-                        Text("Iniciar", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text(if (isPaused) "Reanudar" else "Iniciar", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }
 
                     Spacer(modifier = Modifier.width(16.dp))
@@ -221,23 +225,21 @@ fun PomodoroScreen(viewModel: PomodoroViewModel = viewModel()) {
                         Text("Reiniciar", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-            }
-            // Botón para saltar el descanso (visible solo en fase BREAK)
-            if (isSkipBreakButtonVisible) {
-                Button(
-                    onClick = { PomodoroViewModel.skipBreak() },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 70.dp)
-                ) {
-                    Text("Saltar Descanso", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                // Botón para saltar el descanso (visible solo en fase BREAK).
+                // Va debajo de Iniciar/Reiniciar para que no los tape.
+                if (isSkipBreakButtonVisible) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = { PomodoroViewModel.skipBreak() },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
+                    ) {
+                        Text("Saltar Descanso", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
-
             Button(
                 onClick = {
                     val sessionDuration = 25 // Puedes reemplazarlo con la duración configurada por el usuario
