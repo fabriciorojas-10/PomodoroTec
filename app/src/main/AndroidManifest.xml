@@ -47,17 +47,12 @@
             </intent-filter>
         </service>
 
-        <!-- Receptor para acciones personalizadas -->
+        <!-- Receptor para los botones de la notificación.
+             No se exporta: solo lo invocan los PendingIntent explícitos de la propia app,
+             así otra app no puede pausar o detener el temporizador. -->
         <receiver
             android:name=".PomodoroReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="PAUSE_TIMER" />
-                <action android:name="RESUME_TIMER" />
-                <action android:name="SKIP_BREAK" />
-                <action android:name="END_TIMER" />
-            </intent-filter>
-        </receiver>
+            android:exported="false" />
 
         <!-- PROVIDER DEL WIDGET-->
         <receiver
